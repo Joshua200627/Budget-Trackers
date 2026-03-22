@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Joshua's Budget Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+
+<style>
+  :root {
+    --primary: #2d5a27;
+    --secondary: #e8f5e9;
+    --accent-income: #27ae60;
+    --accent-expense: #e74c3c;
+    --bg-gradient: linear-gradient(135deg, #a8d5ba 0%, #7bbf9f 100%);
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+    padding-bottom: 20px; /* Space at bottom for scrolling */
+  }
+
+  header {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    width: 100%;
+    padding: 20px 0;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    margin-bottom: 15px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px; /* Smaller for mobile */
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .container {
+    width: 92%; /* Dynamic width */
+    max-width: 500px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+  }
+
+  .tagline {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+
+  /* Responsive Input Section */
+  .input-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Two columns by default */
+    gap: 12px;
+    background: #fdfdfd;
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid #eee;
+  }
+
+  /* Force inputs to stack on very small screens */
+  @media (max-width: 400px) {
+    .input-section {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--primary);
+  }
+
+  input, select {
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    outline: none;
+    font-size: 16px; /* Prevents iOS zoom-on-focus */
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .buttons-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  button {
+    flex: 1;
+    padding: 14px; /* Larger tap target */
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #addBtn { background: var(--primary); color: white; }
+  #cancelBtn { background: #eee; color: #666; }
+
+  /* Stats Grid Responsive */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    border-left: 4px solid var(--primary);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  .stat-label { font-size: 10px; color: #888; display: block; text-transform: uppercase; }
+  .stat-value { font-size: 15px; font-weight: 600; word-break: break-all; }
+
+  /* Transaction Cards */
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #eee;
+  }
+
+  .card-info h4 { margin: 0; font-size: 15px; color: #444; }
+  .card-info span { font-size: 11px; color: #999; }
+
+  .card-amount { font-weight: 600; font-size: 14px; }
+  .amt-income { color: var(--accent-income); }
+  .amt-expense { color: var(--accent-expense); }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-left: 10px;
+  }
+
+  .btn-action {
+    padding: 4px 8px;
+    font-size: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Joshua's Wallet</h1>
+</header>
+
+<div class="container">
+  <div class="tagline">"Track your progress, Joshua."</div>
+  
+  <div class="input-section">
+    <div class="input-group">
+      <label>Amount (₱)</label>
+      <input type="number" id="amount" inputmode="decimal" placeholder="0.00" />
+    </div>
+    <div class="input-group">
+      <label>Date</label>
+      <input type="date" id="date" />
+    </div>
+    <div class="input-group">
+      <label>Movement</label>
+      <select id="type">
+        <option value="expense">📉 Expense</option>
+        <option value="income">💰 Income</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Notes</label>
+      <input type="text" id="category" placeholder="e.g. Coffee" />
+    </div>
+  </div>
+
+  <div class="buttons-container">
+    <button id="addBtn" onclick="addTransaction()">Record</button>
+    <button id="cancelBtn" onclick="resetForm()">Clear</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Net Balance</span>
+      <span class="stat-value">₱<span id="balance">0.00</span></span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Daily Burn</span>
+      <span class="stat-value">₱<span id="dailyExpensesTotal">0.00</span></span>
+    </div>
+    <div class="stat-card income" style="border-color: var(--accent-income)">
+      <span class="stat-label">Revenue</span>
+      <span class="stat-value">₱<span id="totalIncome">0.00</span></span>
+    </div>
+    <div class="stat-card expense" style="border-color: var(--accent-expense)">
+      <span class="stat-label">Expenses</span>
+      <span class="stat-value">₱<span id="totalExpenses">0.00</span></span>
+    </div>
+  </div>
+
+  <h3 style="font-size: 16px; border-bottom: 2px solid #eee; padding-bottom: 8px;">Joshua's History</h3>
+  <div id="transactions"></div>
+</div>
+
+<script>
+  let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+  let editIndex = null;
+
+  // Set default date to today for convenience
+  document.getElementById('date').valueAsDate = new Date();
+
+  function addTransaction() {
+    const amount = parseFloat(document.getElementById('amount').value);
+    const date = document.getElementById('date').value;
+    const type = document.getElementById('type').value;
+    const category = document.getElementById('category').value || 'Miscellaneous';
+
+    if (!amount || amount <= 0 || !date) {
+      alert('Incomplete data. Please check your entries, Joshua.');
+      return;
+    }
+
+    if (editIndex !== null) {
+      transactions[editIndex] = { amount, date, type, category };
+      editIndex = null;
+      document.getElementById('addBtn').innerText = 'Record';
+    } else {
+      transactions.push({ amount, date, type, category });
+    }
+
+    saveAndRender();
+    resetForm();
+  }
+
+  function saveAndRender() {
+    localStorage.setItem('transactions', JSON.stringify(transactions));
+    render();
+  }
+
+  function render() {
+    let balance = 0, totalExp = 0, totalInc = 0, dailyExp = 0;
+    const today = new Date().toISOString().split('T')[0];
+    const container = document.getElementById('transactions');
+    container.innerHTML = '';
+
+    // Sort: Newest first
+    transactions.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach((t, index) => {
+      if (t.type === 'income') {
+        balance += t.amount;
+        totalInc += t.amount;
+      } else {
+        balance -= t.amount;
+        totalExp += t.amount;
+        if (t.date === today) dailyExp += t.amount;
+      }
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-info">
+          <h4>${t.category}</h4>
+          <span>${t.date}</span>
+        </div>
+        <div style="display: flex; align-items: center;">
+          <div class="card-amount ${t.type === 'income' ? 'amt-income' : 'amt-expense'}">
+            ${t.type === 'income' ? '+' : '-'}₱${t.amount.toFixed(2)}
+          </div>
+          <div class="actions">
+            <button class="btn-action" onclick="editTransaction(${index})">Edit</button>
+            <button class="btn-action" style="color:red;" onclick="deleteTransaction(${index})">Del</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    document.getElementById('balance').innerText = balance.toLocaleString(undefined, {minimumFractionDigits: 2});
+    document.getElementById('totalExpenses').innerText = totalExp.toLocaleString();
+    document.getElementById('totalIncome').innerText = totalInc.toLocaleString();
+    document.getElementById('dailyExpensesTotal').innerText = dailyExp.toLocaleString();
+  }
+
+  function resetForm() {
+    document.getElementById('amount').value = '';
+    document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('category').value = '';
+    editIndex = null;
+    document.getElementById('addBtn').innerText = 'Record';
+  }
+
+  function editTransaction(index) {
+    const t = transactions[index];
+    document.getElementById('amount').value = t.amount;
+    document.getElementById('date').value = t.date;
+    document.getElementById('type').value = t.type;
+    document.getElementById('category').value = t.category;
+    editIndex = index;
+    document.getElementById('addBtn').innerText = 'Update';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteTransaction(index) {
+    if (confirm("Delete this record?")) {
+      transactions.splice(index, 1);
+      saveAndRender();
+    }
+  }
+
+  window.onload = render;
+</script>
+</body>
+</html>
